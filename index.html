@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>59 anni · Federico 🎉</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,400&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  :root{
+    --violet:#1A0A3C;
+    --violet2:#2E1760;
+    --gold:#F2C94C;
+    --gold2:#E0B43A;
+    --coral:#E07A5F;
+    --coral2:#C5624A;
+    --lav:#C3B1E1;
+    --mint:#81B29A;
+    --white:#FFFFFF;
+    --off:#F4F0FF;
+  }
+  html{scroll-behavior:smooth}
+  body{
+    background:var(--violet);
+    font-family:'DM Sans',sans-serif;
+    color:var(--white);
+    max-width:430px;
+    margin:0 auto;
+    overflow-x:hidden;
+  }
+
+  /* ── HERO ── */
+  .hero{
+    min-height:100svh;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    padding:2rem 1.5rem 3rem;
+    position:relative;
+    overflow:hidden;
+    text-align:center;
+  }
+  .hero::before{
+    content:'';
+    position:absolute;
+    inset:0;
+    background:
+      radial-gradient(ellipse 320px 220px at 85% 15%, rgba(242,201,76,.14) 0%, transparent 70%),
+      radial-gradient(ellipse 280px 200px at 10% 80%, rgba(224,122,95,.12) 0%, transparent 70%);
+    pointer-events:none;
+  }
+  .badge{
+    display:inline-block;
+    border:1.5px solid var(--gold);
+    color:var(--gold);
+    font-family:'DM Sans',sans-serif;
+    font-size:11px;
+    font-weight:600;
+    letter-spacing:.2em;
+    text-transform:uppercase;
+    padding:.45rem 1.2rem;
+    border-radius:50px;
+    margin-bottom:2rem;
+    opacity:0;
+    animation:fadeUp .7s .1s ease forwards;
+  }
+  .big-num{
+    font-family:'Playfair Display',serif;
+    font-weight:900;
+    font-size:clamp(7rem,38vw,160px);
+    line-height:.88;
+    color:var(--gold);
+    letter-spacing:-.03em;
+    opacity:0;
+    animation:fadeUp .8s .25s ease forwards;
+  }
+  .hero-sub{
+    font-family:'DM Sans',sans-serif;
+    font-size:13px;
+    font-weight:600;
+    letter-spacing:.25em;
+    text-transform:uppercase;
+    color:var(--lav);
+    margin-top:1.1rem;
+    opacity:0;
+    animation:fadeUp .7s .4s ease forwards;
+  }
+  .divider{
+    width:60px;height:2px;
+    background:var(--gold);
+    margin:1.4rem auto;
+    opacity:0;
+    animation:fadeUp .6s .5s ease forwards;
+  }
+  .date-pill{
+    background:var(--coral);
+    border-radius:16px;
+    padding:1.1rem 2rem;
+    opacity:0;
+    animation:fadeUp .7s .6s ease forwards;
+  }
+  .date-pill .d{
+    font-family:'Playfair Display',serif;
+    font-size:1.8rem;
+    font-weight:700;
+    letter-spacing:.01em;
+    line-height:1.1;
+  }
+  .date-pill .t{
+    font-size:.78rem;
+    font-weight:500;
+    letter-spacing:.15em;
+    text-transform:uppercase;
+    color:rgba(255,255,255,.78);
+    margin-top:.3rem;
+  }
+  .scroll-hint{
+    position:absolute;bottom:1.6rem;left:50%;transform:translateX(-50%);
+    font-size:.7rem;letter-spacing:.15em;text-transform:uppercase;
+    color:rgba(195,177,225,.5);
+    display:flex;flex-direction:column;align-items:center;gap:.4rem;
+    opacity:0;animation:fadeUp .6s 1.2s ease forwards;
+  }
+  .scroll-hint svg{animation:bob 1.8s ease-in-out infinite}
+  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(5px)}}
+
+  /* ── SECTIONS ── */
+  section{padding:2.4rem 1.5rem}
+  .sec-label{
+    font-size:.68rem;font-weight:600;letter-spacing:.25em;
+    text-transform:uppercase;color:var(--lav);
+    margin-bottom:1.2rem;
+    display:flex;align-items:center;gap:.6rem;
+  }
+  .sec-label::after{content:'';flex:1;height:1px;background:rgba(195,177,225,.22)}
+
+  /* ── LOCATION ── */
+  .loc-card{
+    background:rgba(255,255,255,.06);
+    border:1px solid rgba(195,177,225,.2);
+    border-radius:20px;
+    padding:1.5rem;
+  }
+  .loc-name{
+    font-family:'Playfair Display',serif;
+    font-size:1.25rem;font-weight:700;
+    color:var(--white);margin-bottom:.3rem;
+  }
+  .loc-addr{font-size:.88rem;color:var(--lav);line-height:1.5}
+  .loc-note{
+    font-size:.8rem;font-style:italic;
+    color:rgba(195,177,225,.65);
+    margin-top:.9rem;line-height:1.5;
+    border-top:1px solid rgba(195,177,225,.15);
+    padding-top:.9rem;
+  }
+
+  /* ── PROGRAM ── */
+  .prog-row{
+    display:flex;align-items:center;gap:1rem;
+    padding:.85rem 0;
+    border-bottom:1px solid rgba(195,177,225,.12);
+  }
+  .prog-row:last-child{border-bottom:none}
+  .prog-icon{
+    width:44px;height:44px;border-radius:50%;
+    background:rgba(242,201,76,.12);border:1.5px solid rgba(242,201,76,.3);
+    display:flex;align-items:center;justify-content:center;
+    font-size:1.25rem;flex-shrink:0;
+  }
+  .prog-text .pt{font-weight:600;font-size:.95rem;color:var(--white)}
+  .prog-text .ps{font-size:.8rem;color:var(--lav);margin-top:.15rem}
+
+  /* ── NO REGALI ── */
+  .no-gift{
+    text-align:center;
+    padding:2rem 1.5rem;
+    background:rgba(242,201,76,.07);
+    border-top:1px solid rgba(242,201,76,.15);
+    border-bottom:1px solid rgba(242,201,76,.15);
+  }
+  .no-gift .ng{
+    font-family:'Playfair Display',serif;
+    font-size:1.35rem;font-style:italic;
+    color:var(--gold);margin-bottom:.6rem;
+  }
+  .no-gift .ns{font-size:.85rem;color:var(--lav);line-height:1.6}
+
+  /* ── ACTION CARDS ── */
+  .action-grid{display:grid;grid-template-columns:1fr 1fr;gap:.9rem}
+  .action-card{
+    border-radius:18px;padding:1.25rem 1rem;
+    display:flex;flex-direction:column;gap:.6rem;
+  }
+  .action-card.a1{
+    background:var(--violet2);
+    border:1.5px solid rgba(242,201,76,.35);
+  }
+  .action-card.a2{
+    background:rgba(10,50,35,.7);
+    border:1.5px solid rgba(129,178,154,.4);
+  }
+  .action-card .ac-icon{font-size:1.5rem}
+  .action-card .ac-title{font-weight:700;font-size:.9rem;color:var(--white)}
+  .action-card .ac-body{font-size:.78rem;line-height:1.5;color:var(--lav)}
+  .action-card.a2 .ac-title{color:var(--mint)}
+
+  /* ── ITACA INFO ── */
+  .itaca-block{
+    background:rgba(255,255,255,.04);
+    border:1px solid rgba(195,177,225,.15);
+    border-radius:20px;
+    padding:1.5rem;
+    margin-bottom:1rem;
+  }
+  .itaca-title{
+    font-family:'Playfair Display',serif;
+    font-size:1.1rem;font-weight:700;
+    color:var(--white);margin-bottom:.7rem;
+  }
+  .itaca-body{font-size:.84rem;line-height:1.7;color:var(--lav)}
+  .cf-box{
+    background:rgba(129,178,154,.1);
+    border:1px solid rgba(129,178,154,.3);
+    border-radius:12px;
+    padding:1rem 1.2rem;
+    margin-top:1rem;
+    display:flex;flex-direction:column;gap:.25rem;
+  }
+  .cf-label{font-size:.7rem;font-weight:600;letter-spacing:.15em;text-transform:uppercase;color:var(--mint)}
+  .cf-number{font-family:'DM Sans',sans-serif;font-size:1.3rem;font-weight:700;color:var(--white);letter-spacing:.05em}
+  .cf-note{font-size:.7rem;color:rgba(129,178,154,.7);font-style:italic}
+
+  /* ── MAP ── */
+  .map-wrap{
+    border-radius:20px;
+    overflow:hidden;
+    margin:0 1.5rem 2rem;
+    border:1px solid rgba(195,177,225,.2);
+  }
+  .map-header{
+    background:var(--violet2);
+    padding:.75rem 1.2rem;
+    font-size:.72rem;font-weight:600;letter-spacing:.15em;
+    text-transform:uppercase;color:var(--gold);
+  }
+  #leaflet-map{width:100%;height:260px}
+  .map-legend{
+    padding:.9rem 1.2rem;
+    display:flex;flex-direction:column;gap:.45rem;
+    background:#faf8f6;
+  }
+  .legend-row{display:flex;align-items:flex-start;gap:.6rem;font-size:.78rem;color:#333;line-height:1.4}
+  .legend-dot{
+    width:18px;height:18px;border-radius:50%;
+    flex-shrink:0;margin-top:1px;
+    display:flex;align-items:center;justify-content:center;
+    font-size:.6rem;font-weight:700;color:#fff;
+  }
+
+  /* ── FOOTER ── */
+  footer{
+    text-align:center;padding:2.5rem 1.5rem 3rem;
+    border-top:1px solid rgba(195,177,225,.12);
+  }
+  footer .fc{
+    font-family:'Playfair Display',serif;
+    font-style:italic;font-size:1.05rem;
+    color:var(--lav);margin-bottom:.5rem;
+  }
+  footer .fs{font-size:.75rem;color:rgba(195,177,225,.45)}
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp{
+    from{opacity:0;transform:translateY(18px)}
+    to{opacity:1;transform:translateY(0)}
+  }
+  .reveal{opacity:0;transform:translateY(24px);transition:opacity .6s ease,transform .6s ease}
+  .reveal.in{opacity:1;transform:translateY(0)}
+
+  /* ── CONFETTI DOTS ── */
+  .dot{
+    position:absolute;border-radius:50%;pointer-events:none;
+    opacity:.18;
+  }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="dot" style="width:80px;height:80px;background:var(--gold);top:5%;left:-6%"></div>
+  <div class="dot" style="width:50px;height:50px;background:var(--coral);top:10%;right:4%"></div>
+  <div class="dot" style="width:35px;height:35px;background:var(--lav);top:20%;right:16%"></div>
+  <div class="dot" style="width:60px;height:60px;background:var(--coral);bottom:18%;left:3%"></div>
+  <div class="dot" style="width:28px;height:28px;background:var(--gold);bottom:22%;right:8%"></div>
+
+  <span class="badge">✦ Festa di Compleanno ✦</span>
+  <div class="big-num">59</div>
+  <div class="hero-sub">Anni &nbsp;·&nbsp; Federico</div>
+  <div class="divider"></div>
+  <div class="date-pill">
+    <div class="d">16 Maggio 2026</div>
+    <div class="t">dalle ore 18:00 &nbsp;·&nbsp; Parma</div>
+  </div>
+  <div class="scroll-hint">
+    <span>scorri</span>
+    <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+      <path d="M2 4.5L7 9.5L12 4.5" stroke="rgba(195,177,225,.5)" stroke-width="1.5" stroke-linecap="round"/>
+    </svg>
+  </div>
+</section>
+
+<!-- DOVE -->
+<section class="reveal">
+  <div class="sec-label">📍 Dove</div>
+  <div class="loc-card">
+    <div class="loc-name">Progetto Itaca Parma</div>
+    <div class="loc-addr">Borgo Pipa 3/A – cortile interno<br>43121 Parma</div>
+    <div class="loc-note">Entra dal portone di Borgo Pipa 3/A, attraversa il cortile e supera il cavaliere verso la sede di Progetto Itaca. La Farmacia di San Giovanni è proprio all'angolo come punto di riferimento.</div>
+  </div>
+</section>
+
+<!-- PROGRAMMA -->
+<section class="reveal">
+  <div class="sec-label">🎶 Programma</div>
+  <div class="prog-row">
+    <div class="prog-icon">🥂</div>
+    <div class="prog-text">
+      <div class="pt">Aperitivo &amp; rinfresco</div>
+      <div class="ps">dalle 18:00</div>
+    </div>
+  </div>
+  <div class="prog-row">
+    <div class="prog-icon">🎵</div>
+    <div class="prog-text">
+      <div class="pt">Musica dal vivo &amp; festeggiamenti</div>
+      <div class="ps">in serata</div>
+    </div>
+  </div>
+  <div class="prog-row">
+    <div class="prog-icon">🌙</div>
+    <div class="prog-text">
+      <div class="pt">Bella compagnia</div>
+      <div class="ps">fino a tardi</div>
+    </div>
+  </div>
+</section>
+
+<!-- NO REGALI -->
+<div class="no-gift reveal">
+  <div class="ng">Niente regali, grazie! 🙏</div>
+  <div class="ns">A 59 anni ho già tutto ciò che conta — la vostra presenza è il regalo più grande. Se proprio vuoi fare qualcosa, scegli una delle opzioni qui sotto.</div>
+</div>
+
+<!-- ACTION CARDS -->
+<section class="reveal">
+  <div class="sec-label">💝 Se vuoi fare qualcosa</div>
+  <div class="action-grid">
+    <div class="action-card a1">
+      <div class="ac-icon">🍷</div>
+      <div class="ac-title">Porta qualcosa</div>
+      <div class="ac-body">Un piatto fatto in casa, una bottiglia, un dolce — qualsiasi cosa preparata o comprata con affetto</div>
+    </div>
+    <div class="action-card a2">
+      <div class="ac-icon">💚</div>
+      <div class="ac-title">Dona il 5×1000</div>
+      <div class="ac-body">Nella tua dichiarazione dei redditi, indica il CF di Progetto Itaca Parma — non ti costa nulla</div>
+    </div>
+  </div>
+</section>
+
+<!-- PROGETTO ITACA -->
+<section class="reveal">
+  <div class="sec-label">🏛️ Progetto Itaca Parma</div>
+  <div class="itaca-block">
+    <div class="itaca-title">Chi siamo</div>
+    <div class="itaca-body">Progetto Itaca è un'associazione di volontariato attiva nella tutela della salute mentale e nella lotta allo stigma. La sede di Parma si trova nel complesso storico di San Giovanni, a pochi passi dal Duomo.</div>
+    <a href="https://donorbox.org/s-o-s-progetto-itaca-parma-per-la-mente-con-il-cuore?default_interval=o"
+       target="_blank"
+       style="display:block;margin-top:1rem;background:var(--mint);color:#0D3325;text-align:center;font-weight:700;font-size:.95rem;letter-spacing:.04em;padding:.85rem 1.2rem;border-radius:12px;text-decoration:none;">
+      💚 Dona ora a Progetto Itaca
+    </a>
+  </div>
+</section>
+
+<!-- MAP -->
+<div class="map-wrap reveal">
+  <div class="map-header">🗺 Come raggiungerci — centro di Parma</div>
+  <div id="leaflet-map"></div>
+  <div class="map-legend">
+    <div class="legend-row">
+      <div class="legend-dot" style="background:#1A0A3C">①</div>
+      <span><b>Farmacia (Spezieria) di San Giovanni</b> – Borgo Pipa 1/A, ingresso ovest del complesso</span>
+    </div>
+    <div class="legend-row">
+      <div class="legend-dot" style="background:#E07A5F">②</div>
+      <span><b>Progetto Itaca Parma</b> – Borgo Pipa 3/A → entra dal portone, attraversa il cortile, supera il cavaliere</span>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer class="reveal">
+  <div class="fc">Con affetto — Federico</div>
+  <div class="fs">Parma, 16 Maggio 2026</div>
+</footer>
+
+<script>
+const obs = new IntersectionObserver(entries => {
+  entries.forEach(e => { if(e.isIntersecting){ e.target.classList.add('in'); obs.unobserve(e.target); } });
+},{threshold:.12});
+document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+</script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+// Leaflet map — Progetto Itaca Parma
+(function(){
+  var itaca   = [44.8036848, 10.3324697];   // from official Google Maps link
+  var farmacia= [44.8035,    10.3307];       // Borgo Pipa 1/A (estimated west end)
+  var map = L.map('leaflet-map', {
+    center: [44.8034, 10.3310],
+    zoom: 17,
+    zoomControl: true,
+    scrollWheelZoom: false,
+    dragging: !L.Browser.mobile,
+    tap: false
+  });
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{
+    maxZoom:19,
+    attribution:'© <a href="https://openstreetmap.org/copyright">OSM</a>'
+  }).addTo(map);
+
+  function makeIcon(color, label){
+    return L.divIcon({
+      className:'',
+      html:'<div style="background:'+color+';color:#fff;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;font-family:DM Sans,sans-serif;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35)">'+label+'</div>',
+      iconSize:[26,26],iconAnchor:[13,13]
+    });
+  }
+
+  L.marker(farmacia, {icon:makeIcon('#1A0A3C','①')})
+    .addTo(map)
+    .bindPopup('<b>Farmacia (Spezieria) di San Giovanni</b><br>Borgo Pipa 1/A');
+
+  L.marker(itaca, {icon:makeIcon('#E07A5F','②')})
+    .addTo(map)
+    .bindPopup('<b>Progetto Itaca Parma</b><br>Borgo Pipa 3/A<br><small>Entra dal portone → cortile → cavaliere</small>')
+    .openPopup();
+})();
+</script>
+</body>
+</html>
